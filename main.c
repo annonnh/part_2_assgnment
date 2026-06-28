@@ -123,3 +123,15 @@ __interrupt void INT_Gen_References_Waves_ISR(void)
     //GPIO_togglePin(myBoardLED1_GPIO);
     Interrupt_clearACKGroup(INT_Gen_References_Waves_INTERRUPT_ACK_GROUP);
 }
+
+__interrupt void INT_ADC0_1_ISR(void)
+{
+    ADC_clearInterruptStatus(ADC0_BASE, ADC_INT_NUMBER1);
+    Interrupt_clearACKGroup(INT_ADC0_1_INTERRUPT_ACK_GROUP);
+}
+
+__interrupt void INT_myCPUTIMER1_ISR(void)
+{
+    uint16_t test = 2;
+    DAC_setShadowValue(DAC0_BASE, (uint16_t) (test));
+}
