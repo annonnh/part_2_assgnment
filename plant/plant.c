@@ -74,10 +74,24 @@ void temp_pwm_creator(float vref, float vt)
         S3 = (-vref >= carrier);
         S4 = !S3;
 
+        /*
         swt_output[0] = S1;
         swt_output[1] = S2;
         swt_output[2] = S3;
         swt_output[3] = S4;
+        */
+
+        // Write to GPIO outputs
+        GPIO_writePin(s1Out, S1);
+        GPIO_writePin(s2Out, S2);
+        GPIO_writePin(s3Out, S3);
+        GPIO_writePin(s4Out, S4);
+
+        // Read back from GPIO inputs (through jumper wires)
+        swt_output[0] = (int)GPIO_readPin(s1Input);
+        swt_output[1] = (int)GPIO_readPin(s2Input);
+        swt_output[2] = (int)GPIO_readPin(s3Input);
+        swt_output[3] = (int)GPIO_readPin(s4Input);
 
         sync_controller = false;
     //}

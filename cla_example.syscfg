@@ -22,6 +22,15 @@ const cputimer2 = cputimer.addInstance();
 const cputimer3 = cputimer.addInstance();
 const dac       = scripting.addModule("/driverlib/dac.js", {}, false);
 const dac1      = dac.addInstance();
+const gpio      = scripting.addModule("/driverlib/gpio.js", {}, false);
+const gpio1     = gpio.addInstance();
+const gpio4     = gpio.addInstance();
+const gpio5     = gpio.addInstance();
+const gpio6     = gpio.addInstance();
+const gpio7     = gpio.addInstance();
+const gpio8     = gpio.addInstance();
+const gpio9     = gpio.addInstance();
+const gpio10    = gpio.addInstance();
 const memcfg    = scripting.addModule("/driverlib/memcfg.js");
 
 /**
@@ -89,6 +98,34 @@ dac1.$name            = "DAC0";
 dac1.dacBase          = "DACB_BASE";
 dac1.referenceVoltage = "DAC_REF_ADC_VREFHI";
 dac1.enableOutput     = true;
+
+gpio1.direction       = "GPIO_DIR_MODE_OUT";
+gpio1.$name           = "s2Out";
+gpio1.gpioPin.$assign = "boosterpack2.53";
+
+gpio4.direction       = "GPIO_DIR_MODE_OUT";
+gpio4.$name           = "s3Out";
+gpio4.gpioPin.$assign = "boosterpack2.52";
+
+gpio5.direction       = "GPIO_DIR_MODE_OUT";
+gpio5.$name           = "s4Out";
+gpio5.gpioPin.$assign = "boosterpack2.51";
+
+gpio6.$name           = "s1Out";
+gpio6.direction       = "GPIO_DIR_MODE_OUT";
+gpio6.gpioPin.$assign = "boosterpack2.57";
+
+gpio7.$name           = "s1Input";
+gpio7.gpioPin.$assign = "boosterpack1.11";
+
+gpio8.$name           = "s2Input";
+gpio8.gpioPin.$assign = "boosterpack1.12";
+
+gpio9.$name           = "s3Input";
+gpio9.gpioPin.$assign = "boosterpack1.13";
+
+gpio10.$name           = "s4Input";
+gpio10.gpioPin.$assign = "boosterpack1.17";
 
 memcfg.init_MEMCFG_SECT_MSGCPUTOCLA1 = true;
 memcfg.init_MEMCFG_SECT_MSGCLA1TOCPU = true;
