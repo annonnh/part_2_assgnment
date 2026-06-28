@@ -2,7 +2,7 @@
 #include <math.h>
 #include <stdbool.h>
 #include "shared_vars.h"
-
+#include "board.h"
 
 // Plant defines
 //__________________________________________________________________
@@ -128,6 +128,14 @@ float inverter_plant (int* swt_out_from_ctr, float vt)
     i_k1 = i_k;
     u_k1 = u_k;
     //__________________________________________________________________
+
+    // Write current to DAC
+    // Scale i_k: [-I_MAX, +I_MAX] → [0, 4095]
+    float dac_f = DAC_MIDPOINT + i_k * DAC_SCALE;
+    // Clamp to valid range
+    if (dac_f > 4095.0f) dac_f = 4095.0f;
+    if (dac_f < 0.0f)    dac_f = 0.0f;
+    DAC_setShadowValue(DAC0_BASE, (uint16_t)dac_f);
     
     return i_k;
 }

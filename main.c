@@ -20,6 +20,10 @@
 #define TWO_PI          6.28318530718f
 #define BUFFER_SIZE  500           // ~5 complete 60 Hz cycles at 10 kHz
 
+#define I_MAX        20.0f      // ±20A full scale
+#define DAC_MIDPOINT 2048.0f    // 12-bit midpoint = zero current
+#define DAC_SCALE    (4095.0f / (2.0f * I_MAX))  // counts per Amp
+
 // Variables from CPU that CLA uses
 #pragma DATA_SECTION(input,"CpuToCla1MsgRAM");
 float input[3] = {0};
@@ -86,41 +90,41 @@ __interrupt void cla1Isr1(void)
 // Creates the refereces of the converter (vt, ref)
 __interrupt void INT_Gen_References_Waves_ISR(void)
 {
+    // 1. Read ADC — i_k from previous cycle via DAC→ADC loopback
+    uint16_t raw = ADC_readResult(ADC0_RESULT_BASE, ADC_SOC_NUMBER0);
 
-    // Voltage reference vt _______________________
-    float sample = amplitude_vt*sinf(phase);
-    float sample_iref = amplitude_iref*sinf(phase);
+    // 2. Remove offset and scale back to Amps
+    //    raw=2048 → 0A, raw=4095 → +I_MAX, raw=0 → -I_MAX
+    input[1] = ((float)raw - DAC_MIDPOINT) / DAC_SCALE;
 
-    //sine_buffer[buf_index] = sample;
-    //sine_buffer_iref[buf_index] = sample_iref;
-    sine_buffer_iinv[buf_index] = input[1]; 
+    // 3. Compute references
+    float sample      = amplitude_vt   * sinf(phase);
+    float sample_iref = amplitude_iref * sinf(phase);
 
+    // 4. Store for graph tool
+    sine_buffer_iinv[buf_index] = input[1];   // now shows real ADC reading
     buf_index++;
     if (buf_index >= BUFFER_SIZE) buf_index = 0;
 
     phase += TWO_PI * SINE_FREQ / SAMPLE_RATE;
     if (phase >= TWO_PI) phase -= TWO_PI;
-    //______________________________________________
 
-    // Feeds reference vt to controller calculations
+    // 5. Feed references to controller
     input[2] = sample;
     input[0] = sample_iref;
 
-    // Calls the controler
+    // 6. Run CLA controller → computes new vref
     CLA_forceTasks(myCLA0_BASE, CLA_TASKFLAG_1);
     while(CLA_getTaskRunStatus(myCLA0_BASE, CLA_TASK_1) == true);
-    
-    // Calls the plant simulation
-    // Run plant 750 times to simulate 15MHz clock inside 100µs window
-    // 15e6 / 10000 = 1500 steps per control period
+
+    // 7. Run plant 1500x → writes new i_k to DAC at end of each call
     int i;
     for(i = 0; i < 1500; i++)
     {
         temp_pwm_creator(output[0], input[2]);
     }
-    
-    //GPIO_togglePin(myBoardLED0_GPIO);
-    //GPIO_togglePin(myBoardLED1_GPIO);
+    // DAC now holds the latest i_k — ADC will read it next cycle
+
     Interrupt_clearACKGroup(INT_Gen_References_Waves_INTERRUPT_ACK_GROUP);
 }
 
